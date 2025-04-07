@@ -102,3 +102,76 @@ var mcpBuilder = hostBuilder.Services
 await hostBuilder.Build().RunAsync();  
 ```
 
+## Custom Authentication Implementation
+
+To implement custom authentication with the `IAuthenticator` interface, create a class that implements this interface. Below is a sample implementation:
+
+```csharp
+public class ApiKeyAuthenticator : IAuthenticator
+{
+    private readonly string _apiKey;
+    private readonly string _paramName;
+    private readonly string _location;
+    
+    public string Type => "apiKey";
+  
+    
+    public AuthenticatorMetadata Metadata => new AuthenticatorMetadata(
+        "API Key Authentication",
+        "Authenticates requests using an API key",
+        new Dictionary<string, string>
+        {
+            { "paramName", _paramName },
+            { "location", _location }
+        });
+    
+    public ApiKeyAuthenticator(string apiKey, string paramName, string location)
+    {
+        _apiKey = apiKey;
+        _paramName = paramName;
+        _location = location;
+    }
+    
+    public Task AuthenticateRequestAsync(HttpRequestMessage request)
+    {
+        if (_location.Equals("header", StringComparison.OrdinalIgnoreCase))
+        {
+            request.Headers.Add(_paramName, _apiKey);
+        }
+        else if (_location.Equals("query", StringComparison.OrdinalIgnoreCase))
+        {
+            var uriBuilder = new UriBuilder(request.RequestUri);
+            var query = HttpUtility.ParseQueryString(uriBuilder.Query);
+            query[_paramName] = _apiKey;
+            uriBuilder.Query = query.ToString();
+            request.RequestUri = uriBuilder.Uri;
+        }
+        
+        return Task.CompletedTask;
+    }
+    
+    public Task<Dictionary<string, string>> GetAuthHeadersAsync()
+    {
+        var headers = new Dictionary<string, string>();
+        
+        if (_location.Equals("header", StringComparison.OrdinalIgnoreCase))
+        {
+            headers.Add(_paramName, _apiKey);
+        }
+        
+        return Task.FromResult(headers);
+    }
+    
+    public Task<bool> IsAuthenticatedAsync()
+    {
+        return Task.FromResult(!string.IsNullOrEmpty(_apiKey));
+    }
+}
+```
+
+### Register Custom Authenticator
+
+```csharp
+AuthenticatorFactory.Register(ApiKeyAuthenticator.GetMetadata(), ApiKeyAuthenticator.Create);
+```
+
