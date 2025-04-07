@@ -153,7 +153,7 @@ var serverInfo = await serverInfoBuilder.BuildAsync();
 All configuration methods return the builder instance, allowing for method chaining:
 
 ```csharp
-var serverInfoBuilder = new McpServerInfoBuilder()
+var serverInfoBuilder = McpServerInfoBuilder.ForOpenApi()
     .FromUrl("https://petstore.swagger.io/v2/swagger.json")
     .WithBaseUrl("https://api.example.com")
     .AddDefaultHeader("User-Agent", "QuickMCP Client")
