@@ -37,8 +37,7 @@ var config = new BuilderConfig
 };
 
 // Create server info builder with configuration
-var serverInfoBuilder = new McpServerInfoBuilder();
-serverInfoBuilder.WithConfig(config);
+var serverInfoBuilder = McpServerInfoBuilder.FromConfig(config);
 
 // Build the server info
 var serverInfo = await serverInfoBuilder.BuildAsync();
@@ -55,7 +54,7 @@ For a more fluent API experience, you can configure your server using individual
 
 ```csharp
 // Create server info builder
-var serverInfoBuilder = new McpServerInfoBuilder();
+var serverInfoBuilder = McpServerInfoBuilder.ForOpenApi();
 
 // Configure from OpenAPI specification
 serverInfoBuilder.FromUrl("https://petstore.swagger.io/v2/swagger.json");
