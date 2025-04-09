@@ -1,3 +1,5 @@
+# QuickMCP CLI Documentation
+
 The QuickMCP CLI provides a command-line interface for generating, configuring, and serving MCP servers. This document details the commands, options, and usage patterns for the CLI tool.
 
 ## Installation
@@ -63,7 +65,7 @@ quickmcp serve --config-path ./config/mcp_server_config.json
 | `--config-env-var` | `-e` | The environment variable name pointing to the configuration file | - |
 | `--spec-url` | `-s` | The URL of the OpenAPI or Google Discovery specification | - |
 | `--spec-path` | `-p` | The Path of the OpenAPI or Google Discovery specification | - |
-| `--server-name` | `-n` | The name of the server to use | - |
+| `--server-id` | `-i` | The ID of the server to use | - |
 | `--api-base-url` | `-a` | Base URL for the API | - |
 | `--logging` | `-l` | Enable verbose console logging | `false` |
 
@@ -72,9 +74,6 @@ quickmcp serve --config-path ./config/mcp_server_config.json
 ```bash
 # Serve with a configuration file
 quickmcp serve -c mcp_server_config.json
-
-# Serve with verbose logging
-quickmcp serve --spec-url https://petstore.swagger.io/v2/swagger.json --logging
 ```
 
 ## Build Command
@@ -85,6 +84,12 @@ The `build` command generates configuration files for MCP servers.
 
 ```bash
 quickmcp build config --spec-url https://petstore.swagger.io/v2/swagger.json --output-path ./config
+```
+
+### Build Specification
+
+```bash
+quickmcp build spec -d url_to_documentation
 ```
 
 ### Build Config Options
@@ -116,6 +121,9 @@ quickmcp build config --spec-url https://petstore.swagger.io/v2/swagger.json --e
 
 # Build with authentication
 quickmcp build config --spec-url https://petstore.swagger.io/v2/swagger.json --auth apiKey
+
+# Build specification from documentation
+quickmcp build spec -d url_to_documentation
 ```
 
 ## List Command
@@ -127,6 +135,63 @@ The `list` command shows available configuration options.
 ```bash
 quickmcp list auth
 ```
+
+### List Available Servers
+
+```bash
+quickmcp list server
+```
+
+### List Options
+
+| Option | Alias | Description | Default |
+|--------|-------|-------------|---------|
+| `--help` | `-h` | Prints help information | - |
+
+## Add Command
+
+The `add` command adds new configuration options.
+
+### Add Server
+
+```bash
+quickmcp add server /path/to/config.json -n MyServer
+```
+
+### Add Server Options
+
+| Option | Alias | Description | Default |
+|--------|-------|-------------|---------|
+| `--help` | `-h` | Prints help information | - |
+| `--name` | `-n` | Name of the server | - |
+
+### Arguments
+
+| Argument | Description |
+|----------|-------------|
+| `configuration file` | Path to the configuration file |
+
+## Delete Command
+
+The `delete` command removes configuration options.
+
+### Delete Server
+
+```bash
+quickmcp delete server MyServer
+```
+
+### Delete Server Options
+
+| Option | Alias | Description | Default |
+|--------|-------|-------------|---------|
+| `--help` | `-h` | Prints help information | - |
+
+### Arguments
+
+| Argument | Description |
+|----------|-------------|
+| `server name` | Server name or ID |
 
 ## Authentication Types
 
@@ -200,6 +265,18 @@ quickmcp serve --spec-url https://petstore.swagger.io/v2/swagger.json
 quickmcp build config --spec-url https://api.weather.gov/openapi.json --output-path ./weather-config
 ```
 
+### Add a Server Configuration
+
+```bash
+quickmcp add server /path/to/config.json -n WeatherAPI
+```
+
+### Delete a Stored Server
+
+```bash
+quickmcp delete server WeatherAPI
+```
+
 ## Troubleshooting
 
 ### Common Issues
@@ -220,7 +297,10 @@ quickmcp serve --spec-url https://petstore.swagger.io/v2/swagger.json --logging
 For additional help:
 
 ```bash
+quickmcp --help
 quickmcp serve --help
 quickmcp build --help
-quickmcp list auth
+quickmcp list --help
+quickmcp add --help
+quickmcp delete --help
 ```
